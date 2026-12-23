@@ -1,0 +1,29 @@
+name: Compile haze advisories
+on:
+  workflow_dispatch:
+    inputs:
+      start:
+        description: Start date (YYYY-MM-DD)
+        default: "2026-08-01"
+      end:
+        description: End date (YYYY-MM-DD)
+        default: "2026-11-07"
+permissions:
+  contents: read
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4 openpyxl
+      - run: python extract_haze_advisories.py --start "$START" --end "$END"
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: haze-advisories
+          path: haze_advisories.xlsx
