@@ -1,0 +1,28 @@
+name: Scrape ASMC haze map text
+on:
+  workflow_dispatch:
+    inputs:
+      start: {description: "Start date YYYY-MM-DD", required: true}
+      end: {description: "End date YYYY-MM-DD (inclusive)", required: true}
+  push:
+    branches: [haze-map-text]
+    paths: [scrape_haze_map.py, .github/workflows/haze-map-text.yml]
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests beautifulsoup4
+      - run: python scrape_haze_map.py --start "${{ inputs.start || '2026-12-14' }}" --end "${{ inputs.end || '2026-12-29' }}"
+      - name: Commit data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/haze_map_text.csv
+          git diff --cached --quiet || git commit -m "Update haze map text"
+          git push
